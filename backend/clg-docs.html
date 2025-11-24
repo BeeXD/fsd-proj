@@ -1,0 +1,342 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>clg – API Docs</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; padding: 0; color: #111; }
+    header { background: #0a6cff; color: #fff; padding: 24px; }
+    header h1 { margin: 0 0 8px; font-size: 24px; }
+    main { display: grid; grid-template-columns: 280px 1fr; gap: 24px; padding: 24px; }
+    nav { position: sticky; top: 0; height: calc(100vh - 48px); overflow: auto; border-right: 1px solid #eee; padding-right: 12px; }
+    .toc { list-style: none; padding: 0; margin: 0; }
+    .toc li { margin: 8px 0; }
+    .toc a { text-decoration: none; color: #0a6cff; }
+    section.request { padding-bottom: 24px; border-bottom: 1px solid #eee; margin-bottom: 24px; }
+    h3 { margin: 0 0 8px; }
+    h4 { margin: 16px 0 8px; }
+    .desc { background: #f8f9fb; padding: 12px; border-radius: 6px; white-space: pre-wrap; }
+    pre { background: #f6f8fa; padding: 12px; border-radius: 6px; overflow: auto; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    details { margin: 8px 0; }
+    summary { cursor: pointer; color: #333; }
+    footer { color: #666; font-size: 12px; padding: 24px; border-top: 1px solid #eee; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>clg – API Documentation</h1>
+    
+  </header>
+  <main>
+    <nav>
+      <h3>Contents</h3>
+      <ul class="toc"><li><a href="#fsd-backend">fsd backend</a></li>
+<li><a href="#online-check">online check</a></li>
+<li><a href="#get-events">get events</a></li></ul>
+    </nav>
+    <div>
+      <a id="fsd-backend"></a>
+  <section class="request">
+    <h3>fsd backend</h3>
+    <p><strong>POST</strong> <code>http://localhost:4000/api/events</code></p>
+    <div class="desc">Create Event
+
+Summary
+Creates a new event in the system.
+
+HTTP
+- Method: POST
+- URL: http://localhost:4000/api/events
+- Auth: If this API requires authentication in your deployment, set an Authorization header (e.g., Bearer <token>) or inherit auth from the parent collection. Remove this note if your server is public.
+
+Request Body (JSON)
+- title (string, required): Human-friendly name of the event.
+  • Example: "Intercollege Hackathon 2025"
+- description (string, required): Brief details or agenda of the event.
+  • Example: "A 24-hour coding marathon for all branches"
+- startTime (string, required, ISO 8601 datetime): Event start timestamp in UTC or with timezone offset.
+  • Example: "2025-12-10T09:00:00.000Z"
+- endTime (string, required, ISO 8601 datetime): Event end timestamp in UTC or with timezone offset. Must be after startTime.
+  • Example: "2025-12-11T09:00:00.000Z"
+- venue (string, required unless isOnline=true): Physical location for on-site events.
+  • Example: "DSU Main Auditorium"
+- category (string, required): Event category or type. Common values: "technical", "cultural", "sports", etc.
+  • Example: "technical"
+- organizer (string, required): Name of organizing body or person.
+  • Example: "Department of Computer Science"
+- department (string, optional): Department or club responsible.
+  • Example: "CSE"
+- registrationLink (string, optional, URL): Link for registrations.
+  • Example: "https://dsu.edu/register/hackathon"
+- bannerImageUrl (string, optional, URL): Public URL of a banner or poster image.
+  • Example: "https://example.com/hackathon-banner.png"
+- tags (array<string>, optional): Keywords to help discovery.
+  • Example: ["coding", "hackathon", "innovation"]
+- isOnline (boolean, optional, default: false): Whether the event is virtual.
+  • Example: false
+- isPublished (boolean, optional, default: false): Whether the event is visible to end users.
+  • Example: true
+
+Validation Rules
+- title: non-empty string; trim whitespace; recommended max length 150.
+- description: non-empty string; recommended max length 2000.
+- startTime: valid ISO 8601; must be <= endTime.
+- endTime: valid ISO 8601; must be >= startTime; duration should be reasonable per business rules.
+- category: must be one of allowed categories if your backend enforces an enum (e.g., technical, cultural, sports). Adjust as per server.
+- venue: required when isOnline=false; omit or set null when isOnline=true.
+- registrationLink, bannerImageUrl: valid absolute URLs (https recommended).
+- tags: array of strings; each entry non-empty; recommended max 10 tags.
+
+Required vs Optional
+Required: title, description, startTime, endTime, category, organizer, venue (unless isOnline=true).
+Optional: department, registrationLink, bannerImageUrl, tags, isOnline, isPublished.
+
+Sample Request Body
+{
+  "title": "Intercollege Hackathon 2025",
+  "description": "A 24-hour coding marathon for all branches",
+  "startTime": "2025-12-10T09:00:00.000Z",
+  "endTime": "2025-12-11T09:00:00.000Z",
+  "venue": "DSU Main Auditorium",
+  "category": "technical",
+  "organizer": "Department of Computer Science",
+  "department": "CSE",
+  "registrationLink": "https://dsu.edu/register/hackathon",
+  "bannerImageUrl": "https://example.com/hackathon-banner.png",
+  "tags": ["coding", "hackathon", "innovation"],
+  "isOnline": false,
+  "isPublished": true
+}
+
+Common Responses
+- 201 Created
+  • Description: Event created successfully.
+  • Example body:
+    {
+      "id": "evt_12345",
+      "title": "Intercollege Hackathon 2025",
+      "category": "technical",
+      "startTime": "2025-12-10T09:00:00.000Z",
+      "endTime": "2025-12-11T09:00:00.000Z",
+      "isPublished": true,
+      "createdAt": "2025-08-01T10:15:00.000Z",
+      "updatedAt": "2025-08-01T10:15:00.000Z"
+    }
+- 400 Bad Request
+  • Description: Validation failed (missing fields, bad dates, invalid URLs, category not allowed, etc.).
+  • Example body:
+    { "error": "ValidationError", "message": "endTime must be after startTime" }
+- 401 Unauthorized
+  • Description: Authentication required or token invalid.
+  • Example body:
+    { "error": "Unauthorized", "message": "Missing or invalid token" }
+- 409 Conflict
+  • Description: Event already exists (e.g., duplicate title/time window) — if enforced by backend.
+  • Example body:
+    { "error": "Conflict", "message": "Event with the same title and time already exists" }
+- 500 Internal Server Error
+  • Description: Unexpected server error.
+
+Sample curl
+curl -X POST \
+  'http://localhost:4000/api/events' \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer <token>' \
+  -d '{
+    "title": "Intercollege Hackathon 2025",
+    "description": "A 24-hour coding marathon for all branches",
+    "startTime": "2025-12-10T09:00:00.000Z",
+    "endTime": "2025-12-11T09:00:00.000Z",
+    "venue": "DSU Main Auditorium",
+    "category": "technical",
+    "organizer": "Department of Computer Science",
+    "department": "CSE",
+    "registrationLink": "https://dsu.edu/register/hackathon",
+    "bannerImageUrl": "https://example.com/hackathon-banner.png",
+    "tags": ["coding", "hackathon", "innovation"],
+    "isOnline": false,
+    "isPublished": true
+  }'
+
+Notes
+- Do not include the Authorization header if your server does not enforce auth for this endpoint.
+- If using environments, you can replace static values with variables (e.g., {{baseUrl}}, {{token}}).</div>
+    
+    <h4>Body (raw)</h4><pre><code>{
+  "title": "Intercollege Hackathon 2025",
+  "description": "A 24-hour coding marathon for all branches.",
+  "startTime": "2025-12-10T09:00:00.000Z",
+  "endTime": "2025-12-11T09:00:00.000Z",
+  "venue": "DSU Main Auditorium",
+  "category": "technical",
+  "organizer": "Department of Computer Science",
+  "department": "CSE",
+  "registrationLink": "https://dsu.edu/register/hackathon",
+  "bannerImageUrl": "https://example.com/hackathon-banner.png",
+  "tags": ["coding", "hackathon", "innovation"],
+  "isOnline": false,
+  "isPublished": true
+}
+</code></pre>
+    
+  </section>
+<a id="online-check"></a>
+  <section class="request">
+    <h3>online check</h3>
+    <p><strong>GET</strong> <code>http://localhost:4000/</code></p>
+    <div class="desc">Purpose
+- Healthcheck endpoint for the College Events API. Use this to verify that the local API process is up and reachable.
+
+Base URL / Endpoint
+- Base URL (local): http://localhost:4000/
+- Endpoint: /
+
+Method
+- GET
+
+Expected Success Response (200)
+- Content-Type: application/json
+- Body shape:
+```json
+{
+  "message": "College Events API is running"
+}
+```
+
+Sample cURL
+```bash
+curl -X GET "http://localhost:4000/" \
+  -H "Accept: application/json"
+```
+
+Possible Error Cases
+- 404 Not Found: The route is not defined or the server is serving a different base path.
+- 500 Internal Server Error: Application failed to start correctly or threw an unexpected error.
+- Connection errors (ECONNREFUSED, ETIMEDOUT): Service is not running on localhost:4000 or blocked by firewall.
+
+Environment Variable Usage Hint
+- To make this portable, set an environment variable for the base URL (for example in the active environment "New Environment"):
+  - Key: baseUrl
+  - Value: http://localhost:4000
+- Then update the request URL to {{baseUrl}}/ (not done automatically by this doc) so it can switch between local/dev/prod environments.
+
+Notes
+- This request currently has no authentication, headers, params, body, tests, or scripts.
+- Last observed response: 200 OK with body {"message":"College Events API is running"}.
+</div>
+    
+    
+    
+  </section>
+<a id="get-events"></a>
+  <section class="request">
+    <h3>get events</h3>
+    <p><strong>GET</strong> <code>http://localhost:4000/api/events</code></p>
+    <div class="desc">Title: Get Events
+
+Summary
+Retrieve a list of published events. Returns an array of event objects.
+
+Method & URL
+GET /api/events
+Base URL: http://localhost:4000
+
+Authentication
+- None required for public listing (adjust if your API uses auth).
+
+Query Parameters (optional)
+- category (string): Filter by category (e.g., "technical").
+- department (string): Filter by organizing department (e.g., "CSE", "ECE").
+- isOnline (boolean): Filter by online events (true/false).
+- isPublished (boolean): Filter by published status (default true).
+- startAfter (ISO datetime): Return events starting after this timestamp.
+- endBefore (ISO datetime): Return events ending before this timestamp.
+- search (string): Free-text search in title/description/tags.
+- limit (number): Max items to return (default 50).
+- page (number): Page number for pagination (1-based).
+- sort (string): Sort field, e.g., "startTime", prefix with '-' for desc (e.g., "-startTime").
+
+Successful Response
+Status: 200 OK
+Body: Array<Event>
+
+Event object fields (based on current responses):
+- _id (string)
+- title (string)
+- description (string)
+- startTime (ISO datetime)
+- endTime (ISO datetime)
+- venue (string)
+- category (string)
+- organizer (string)
+- department (string)
+- registrationLink (string, optional)
+- bannerImageUrl (string, optional)
+- tags (array<string>)
+- isOnline (boolean)
+- isPublished (boolean)
+- createdAt (ISO datetime)
+- updatedAt (ISO datetime)
+- __v (number, internal)
+
+Example 200 Response
+[
+  {
+    "_id": "69201601a8fb79860aab28ac",
+    "title": "Techongniton",
+    "description": "a ece hackthon vasically",
+    "startTime": "2025-11-20T09:36:00.000Z",
+    "endTime": "2025-11-25T19:33:00.000Z",
+    "venue": "SOE ARENA",
+    "category": "technical",
+    "organizer": "ECE",
+    "department": "ECE",
+    "registrationLink": "",
+    "bannerImageUrl": "",
+    "tags": ["ece", "hackathon"],
+    "isOnline": false,
+    "isPublished": true,
+    "createdAt": "2025-11-21T07:34:25.228Z",
+    "updatedAt": "2025-11-21T07:34:25.228Z",
+    "__v": 0
+  }
+]
+
+Error Responses
+- 400 Bad Request: Invalid query parameter values.
+- 401 Unauthorized: If authentication is required and missing/invalid.
+- 404 Not Found: No events matched the criteria (if API uses 404 for empty sets; otherwise expect 200 with empty array).
+- 500 Internal Server Error: Unexpected server-side error.
+
+Notes
+- Pagination: Use limit and page to paginate through results.
+- Sorting: Combine with sort for chronological listings (e.g., sort=-startTime for newest first).
+- Time filters expect ISO 8601 timestamps.
+- Environment: You can set base URL as an environment variable, e.g., {{baseUrl}} = http://localhost:4000, then request path {{baseUrl}}/api/events.</div>
+    
+    <h4>Body (raw)</h4><pre><code>{
+  "title": "Intercollege Hackathon 2025",
+  "description": "A 24-hour coding marathon for all branches.",
+  "startTime": "2025-12-10T09:00:00.000Z",
+  "endTime": "2025-12-11T09:00:00.000Z",
+  "venue": "DSU Main Auditorium",
+  "category": "technical",
+  "organizer": "Department of Computer Science",
+  "department": "CSE",
+  "registrationLink": "https://dsu.edu/register/hackathon",
+  "bannerImageUrl": "https://example.com/hackathon-banner.png",
+  "tags": ["coding", "hackathon", "innovation"],
+  "isOnline": false,
+  "isPublished": true
+}
+</code></pre>
+    
+  </section>
+    </div>
+  </main>
+  <footer>
+    Generated from Postman Collection JSON.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>College Events Admin Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+    }
+    header {
+      background: #1b3b6f;
+      color: #fff;
+      padding: 16px 24px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+    .container {
+      padding: 20px 24px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      flex: 1;
+      min-width: 320px;
+    }
+    h2 {
+      margin-top: 0;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 6px 0 2px;
+    }
+    input[type="text"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+    .btn {
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #1b3b6f;
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #777;
+      color: #fff;
+    }
+    .btn-danger {
+      background: #c0392b;
+      color: #fff;
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .btn + .btn {
+      margin-left: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #f0f0f0;
+    }
+    tr:hover {
+      background: #fafafa;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      background: #e0ecff;
+      color: #1b3b6f;
+    }
+    .status-published {
+      color: #2c7a3f;
+      font-weight: 600;
+    }
+    .status-unpublished {
+      color: #c0392b;
+      font-weight: 600;
+    }
+    #message {
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    #message.success {
+      color: #2c7a3f;
+    }
+    #message.error {
+      color: #c0392b;
+    }
+    @media (max-width: 800px) {
+      .row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>College Event Management – Admin Panel</h1>
+  </header>
+
+  <div class="container">
+    <div id="message"></div>
+
+    <div class="row">
+      <!-- Event form -->
+      <div class="card">
+        <h2 id="formTitle">Create / Edit Event</h2>
+        <form id="eventForm">
+          <!-- hidden ID for edit mode -->
+          <input type="hidden" id="eventId" />
+
+          <label for="title">Title *</label>
+          <input type="text" id="title" required />
+
+          <label for="description">Description</label>
+          <textarea id="description"></textarea>
+
+          <label for="startTime">Start Time *</label>
+          <input type="datetime-local" id="startTime" required />
+
+          <label for="endTime">End Time *</label>
+          <input type="datetime-local" id="endTime" required />
+
+          <label for="venue">Venue</label>
+          <input type="text" id="venue" />
+
+          <label for="category">Category</label>
+          <select id="category">
+            <option value="technical">Technical</option>
+            <option value="cultural">Cultural</option>
+            <option value="sports">Sports</option>
+            <option value="workshop">Workshop</option>
+            <option value="seminar">Seminar</option>
+            <option value="other" selected>Other</option>
+          </select>
+
+          <label for="organizer">Organizer</label>
+          <input type="text" id="organizer" placeholder="e.g., Department of Student Affairs" />
+
+          <label for="department">Department</label>
+          <input type="text" id="department" placeholder="e.g., CSE, ECE, Student Affairs" />
+
+          <label for="registrationLink">Registration Link</label>
+          <input type="text" id="registrationLink" />
+
+          <label for="bannerImageUrl">Banner Image URL</label>
+          <input type="text" id="bannerImageUrl" />
+
+          <label for="tags">Tags (comma separated)</label>
+          <input type="text" id="tags" placeholder="hackathon, leadership, cultural" />
+
+          <label>
+            <input type="checkbox" id="isOnline" />
+            Online event
+          </label>
+          <br />
+          <label>
+            <input type="checkbox" id="isPublished" checked />
+            Published
+          </label>
+
+          <div style="margin-top: 10px;">
+            <button type="submit" class="btn btn-primary" id="submitBtn">Save Event</button>
+            <button type="button" class="btn btn-secondary" id="resetBtn">Clear Form</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Events table -->
+      <div class="card">
+        <h2>Events List</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Start</th>
+              <th>Venue</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th style="width: 120px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="eventsTableBody">
+            <!-- rows inserted by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "/api/events"; // same origin
+
+    const messageBox = document.getElementById("message");
+    const eventsTableBody = document.getElementById("eventsTableBody");
+    const form = document.getElementById("eventForm");
+    const formTitle = document.getElementById("formTitle");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    // form fields
+    const eventIdField = document.getElementById("eventId");
+    const titleField = document.getElementById("title");
+    const descriptionField = document.getElementById("description");
+    const startTimeField = document.getElementById("startTime");
+    const endTimeField = document.getElementById("endTime");
+    const venueField = document.getElementById("venue");
+    const categoryField = document.getElementById("category");
+    const organizerField = document.getElementById("organizer");
+    const departmentField = document.getElementById("department");
+    const registrationLinkField = document.getElementById("registrationLink");
+    const bannerImageUrlField = document.getElementById("bannerImageUrl");
+    const tagsField = document.getElementById("tags");
+    const isOnlineField = document.getElementById("isOnline");
+    const isPublishedField = document.getElementById("isPublished");
+
+    function showMessage(text, type = "success") {
+      messageBox.textContent = text;
+      messageBox.className = type;
+      if (text) {
+        setTimeout(() => {
+          messageBox.textContent = "";
+          messageBox.className = "";
+        }, 4000);
+      }
+    }
+
+    function toLocalDateTimeValue(dateString) {
+      if (!dateString) return "";
+      const date = new Date(dateString);
+      const pad = (n) => String(n).padStart(2, "0");
+      const yyyy = date.getFullYear();
+      const MM = pad(date.getMonth() + 1);
+      const dd = pad(date.getDate());
+      const hh = pad(date.getHours());
+      const mm = pad(date.getMinutes());
+      return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
+    }
+
+    async function fetchEvents() {
+      try {
+        const res = await fetch(API_BASE);
+        const events = await res.json();
+        renderEvents(events);
+      } catch (err) {
+        console.error(err);
+        showMessage("Failed to load events", "error");
+      }
+    }
+
+    function renderEvents(events) {
+      eventsTableBody.innerHTML = "";
+      if (!Array.isArray(events) || events.length === 0) {
+        eventsTableBody.innerHTML = "<tr><td colspan='6'>No events found</td></tr>";
+        return;
+      }
+      for (const event of events) {
+        const tr = document.createElement("tr");
+
+        const start = new Date(event.startTime);
+        const startLabel =
+          isNaN(start.getTime()) ? "" : start.toLocaleString(undefined, {
+            dateStyle: "short",
+            timeStyle: "short",
+          });
+
+        tr.innerHTML = `
+          <td>${event.title || ""}</td>
+          <td>${startLabel}</td>
+          <td>${event.venue || ""}</td>
+          <td><span class="badge">${event.category || "other"}</span></td>
+          <td>
+            <span class="${event.isPublished ? "status-published" : "status-unpublished"}">
+              ${event.isPublished ? "Published" : "Draft"}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-primary">Edit</button>
+            <button class="btn btn-sm btn-danger">Delete</button>
+          </td>
+        `;
+
+        const [editBtn, deleteBtn] = tr.querySelectorAll("button");
+        editBtn.addEventListener("click", () => loadEventIntoForm(event));
+        deleteBtn.addEventListener("click", () => deleteEvent(event._id, event.title));
+
+        eventsTableBody.appendChild(tr);
+      }
+    }
+
+    function loadEventIntoForm(event) {
+      formTitle.textContent = "Edit Event";
+      submitBtn.textContent = "Update Event";
+
+      eventIdField.value = event._id || "";
+      titleField.value = event.title || "";
+      descriptionField.value = event.description || "";
+      startTimeField.value = toLocalDateTimeValue(event.startTime);
+      endTimeField.value = toLocalDateTimeValue(event.endTime);
+      venueField.value = event.venue || "";
+      categoryField.value = event.category || "other";
+      organizerField.value = event.organizer || "";
+      departmentField.value = event.department || "";
+      registrationLinkField.value = event.registrationLink || "";
+      bannerImageUrlField.value = event.bannerImageUrl || "";
+      tagsField.value = Array.isArray(event.tags) ? event.tags.join(", ") : "";
+      isOnlineField.checked = !!event.isOnline;
+      isPublishedField.checked = !!event.isPublished;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForm() {
+      form.reset();
+      eventIdField.value = "";
+      formTitle.textContent = "Create / Edit Event";
+      submitBtn.textContent = "Save Event";
+    }
+
+    async function deleteEvent(id, title) {
+      if (!confirm(`Delete event "${title}"?`)) return;
+      try {
+        const res = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error("Delete failed");
+        showMessage("Event deleted successfully", "success");
+        fetchEvents();
+      } catch (err) {
+        console.error(err);
+        showMessage("Failed to delete event", "error");
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        title: titleField.value.trim(),
+        description: descriptionField.value.trim(),
+        startTime: new Date(startTimeField.value).toISOString(),
+        endTime: new Date(endTimeField.value).toISOString(),
+        venue: venueField.value.trim(),
+        category: categoryField.value,
+        organizer: organizerField.value.trim(),
+        department: departmentField.value.trim(),
+        registrationLink: registrationLinkField.value.trim(),
+        bannerImageUrl: bannerImageUrlField.value.trim(),
+        tags: tagsField.value
+          .split(",")
+          .map((t) => t.trim())
+          .filter((t) => t.length > 0),
+        isOnline: isOnlineField.checked,
+        isPublished: isPublishedField.checked,
+      };
+
+      if (!payload.title || !startTimeField.value || !endTimeField.value) {
+        showMessage("Title, Start Time and End Time are required", "error");
+        return;
+      }
+
+      const id = eventIdField.value;
+      const isEdit = !!id;
+
+      try {
+        const res = await fetch(isEdit ? `${API_BASE}/${id}` : API_BASE, {
+          method: isEdit ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.message || "Request failed");
+        }
+
+        showMessage(isEdit ? "Event updated successfully" : "Event created successfully", "success");
+        resetForm();
+        fetchEvents();
+      } catch (err) {
+        console.error(err);
+        showMessage(err.message || "Failed to save event", "error");
+      }
+    });
+
+    resetBtn.addEventListener("click", resetForm);
+
+    // initial load
+    fetchEvents();
+  </script>
+</body>
+</html>
